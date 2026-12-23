@@ -1,0 +1,19 @@
+{
+  "name": "tubuguai-assistant",
+  "version": "1.1.1",
+  "description": "兔不乖自媒体助手：自媒体多平台发布中控与数据监控（B站/抖音/小红书/视频号/YouTube/X）",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "bin": {
+    "tubuguai": "src/hub.mjs"
+  },
+  "private": true,
+  "scripts": {
+    "demo": "node src/demo.mjs",
+    "start": "node src/hub.mjs daemon",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
