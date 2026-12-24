@@ -14,14 +14,17 @@ section{background:white;padding:24px;border-radius:18px;margin:14px 0}
 p{line-height:1.85;color:#6b5463;margin:8px 0}code{background:#faf2f4;padding:2px 4px;overflow-wrap:anywhere}
 </style></head>
 <body><main>
-<header><img src="/static/icon-180.png?v=11" width="42" alt="">兔不乖自媒体助手<a href="/">返回大屏</a></header>
+<header><img src="/static/icon-180.png?v=11" width="42" alt="">兔不乖自媒体助手<a href="/">返回工作台</a></header>
 <img alt="" style="float:right;height:106px;margin:6px 8px 0 0" src="/static/sylvia-gloss.png"><h1>使用帮助</h1>
 <section><h2>从一条视频开始</h2>
 <p>将成片、封面与发布素材放进同一期的文件夹。用发布 Skill 按平台准备文案，先校验生成的 publish.json，再加入<a href="/p#/calendar">发布日历</a>。</p>
 <p>内置引擎适配 B 站、抖音、小红书、视频号、YouTube、X 和 Instagram。国内四个平台由你确认发布。海外平台可能自动提交，请先核对文案、封面和时间。</p></section>
+<section><h2>找到需要确认的作品</h2>
+<p>在<a href="/">工作台</a>点「待确认」或「需处理」直接查看对应作品。选中作品后，可以查看每个平台的发布记录。同一期可能同时有异常和待确认的平台。</p>
+<p>在<a href="/p#/archive">作品库</a>里输入标题、简称或期数，按播放量或期数排序。返回列表时会保留搜索条件。</p></section>
 <section id="trouble"><h2>发布状态没有变化</h2>
 <p>打开<a href="/p#/system">系统设置</a>，检查平台登录和浏览器状态。发布后先到平台确认是否已经上线，避免重复上传。后台改版时可能需要更新本地引擎。</p>
-<p>在<a href="/p#/archive">档案</a>查看任务记录。要排查登录问题，可在项目目录运行 <code>node src/hub.mjs doctor --only bilibili</code>，只检查相应平台。</p></section>
+<p>在<a href="/p#/archive">作品库</a>查看任务记录。要排查登录问题，可在项目目录运行 <code>node src/hub.mjs doctor --only bilibili</code>，只检查相应平台。</p></section>
 <section id="site"><h2>接入自己的站点</h2>
 <p>在系统的集成设置中填入你管理的站点地址和接口路径。参考项目的 <code>src/site.mjs</code> 准备两个只读接口，分别提供内容列表与转化数据。</p>
 <p>推广链接使用 <code>utm_source</code> 记录平台，使用 <code>utm_campaign</code> 记录期次。站点需要在注册和付款时保留这些字段。未接入站点时，仍可查看<a href="/p#/traffic">作品流量</a>。</p></section>

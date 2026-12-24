@@ -210,11 +210,62 @@ function vCalendar() {
         return `<a class="cal-e ${c}" href="#/ep/${encodeURIComponent(e.id)}" title="${esc(e.name)}${tip ? ' · ' + esc(tip) : ''}">${img}<div><b>${esc(e.nick)}</b><span><i></i>${spanT} · ${t}${e.views > 1 ? ' · ' + fmt(e.views) : ''}</span></div></a>`; }).join('')}</div>`; }).join('')}</div></div>
   <div class="cal-lg"><span><i class="ok"></i>已发布</span><span><i class="sch"></i>已定时</span><span><i class="todo"></i>等你点发布</span><span><i class="plan"></i>计划中</span><span><i class="bad"></i>异常</span></div>`;
 }
+const workLabels = { all: '全部', pending: '待确认', error: '需处理', queue: '排期中', done: '已发布', idle: '无任务' };
+const library = { query: '', sort: 'latest', filter: 'all' };
+function workList(episodes, { filter, query, sort }) {
+  const q = query.trim().toLowerCase().replace(/\s+/g, '');
+  const list = episodes.filter(e => (filter === 'all' || e.workStatus.includes(filter)) &&
+    [e.name, e.nick, '第' + e.episode + '期'].some(v => String(v ?? '').toLowerCase().replace(/\s+/g, '').includes(q)));
+  if (sort === 'views') list.sort((a,b) => b.views - a.views);
+  if (sort === 'first') list.reverse();
+  return list;
+}
+function workPoster(e) {
+  const k = e.covers.includes('4x3') ? '4x3' : e.covers[0];
+  const image = k ? `<img loading="lazy" alt="" src="/cover?id=${encodeURIComponent(e.id)}&amp;k=${encodeURIComponent(k)}&amp;v=${encodeURIComponent(e.coverVer || '')}">` : '<span>暂无封面</span>';
+  const active = e.tasks.filter(t => !t.disabled && t.state !== 'skipped');
+  const published = active.filter(t => t.state === 'published').length;
+  const [name, ...parts] = e.name.split(/[｜|]/);
+  const subtitle = parts.join('｜');
+  return `<a class="panel poster" href="#/ep/${encodeURIComponent(e.id)}">
+    <div class="im">${image}<div class="work-flags">${e.workStatus.map(key => `<span class="${key}">${workLabels[key]}</span>`).join('')}</div></div>
+    <div class="tx"><div class="ep">第 ${esc(e.episode)} 期 · ${when(e.publishAt || e.schedule || e.createdAt)}</div>
+    <h3>${esc(name)}</h3><div class="work-sub">${esc(subtitle)}</div>
+    <div class="work-foot"><span>${e.views > 0 ? fmt(e.views) + ' 播放' : '暂无播放数据'}</span><span>${active.length ? published + '/' + active.length + ' 平台已发布' : '暂无发布任务'}</span></div></div></a>`;
+}
+function updateLibrary() {
+  const list = workList(O.episodes, library);
+  $('#work-count').textContent = list.length + ' 部作品';
+  $('#work-results').innerHTML = list.length ? list.map(workPoster).join('') :
+    `<section class="work-empty"><strong>${library.query.trim() ? '没找到匹配的作品' : '这个分类暂时没有作品'}</strong><button class="btn" type="button" data-clear-works>查看全部作品</button></section>`;
+}
 function vArchive() {
-  if (!O.episodes.length) return `<div class="h1">档案</div><p class="lead">还没有登记的期数。</p>`;
-  return `<div class="h1">档案</div><p class="lead">每一期发了什么、发到哪、数据怎么样。</p>
-  <div class="wall">${O.episodes.map(e => `<a class="panel poster" href="#/ep/${encodeURIComponent(e.id)}"><div class="im" style="${e.covers.length ? `background-image:url('/cover?id=${encodeURIComponent(e.id)}&k=${e.covers.includes('4x3') ? '4x3' : e.covers[0]}&v=${e.coverVer || ''}')` : ''}"></div>
-    <div class="tx"><div class="ep">第 ${esc(e.episode)} 期 · ${when(e.publishAt || e.schedule || e.createdAt)}</div><h3>${esc(e.name)}</h3><div class="meta-row"><span class="gpill">${e.views > 1 ? fmt(e.views) + ' 播放' : '还没有播放数据'}</span><span class="gpill">${e.tasks.filter(t => t.state === 'published').length}/${e.tasks.filter(t => t.state !== 'skipped').length} 已发布</span></div></div></a>`).join('')}</div>`;
+  const filter = location.hash.split('/')[2];
+  library.filter = Object.hasOwn(workLabels, filter) ? filter : 'all';
+  if (!O.episodes.length) return '<div class="h1">作品库</div><p class="lead">还没有登记的作品。<a class="work-detail" href="/help">准备第一期作品 ↗</a></p>';
+  const count = key => key === 'all' ? O.episodes.length : O.episodes.filter(e => e.workStatus.includes(key)).length;
+  const filters = Object.entries(workLabels).filter(([key]) => key !== 'idle' || count(key) || key === filter);
+  after = () => {
+    const search = $('#work-search'), sort = $('#work-sort');
+    if (!search || search.dataset.ready) return;
+    search.dataset.ready = '1';
+    search.value = library.query;
+    sort.value = library.sort;
+    search.oninput = () => { library.query = search.value; updateLibrary(); };
+    sort.onchange = () => { library.sort = sort.value; updateLibrary(); };
+    $('#work-results').onclick = event => {
+      if (!event.target.closest('[data-clear-works]')) return;
+      library.query = search.value = '';
+      if (library.filter !== 'all') location.hash = '#/archive';
+      else { updateLibrary(); search.focus(); }
+    };
+    updateLibrary();
+  };
+  return `<div class="work-heading"><h1>作品库</h1><span id="work-count" role="status"></span>
+    <label class="work-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input id="work-search" aria-label="搜索作品" type="search" placeholder="搜索标题、简称或期数"></label>
+    <select id="work-sort" aria-label="作品排序"><option value="latest">期数从新到旧</option><option value="first">期数从旧到新</option><option value="views">播放量优先</option></select></div>
+    <nav class="work-tabs" aria-label="作品状态">${filters.map(([key, label]) => `<a href="#/archive/${key}" ${library.filter === key ? 'aria-current="page"' : ''}>${label} <b>${count(key)}</b></a>`).join('')}</nav>
+    <div class="wall" id="work-results"></div>`;
 }
 
 const archiveNotesLabel = a => [a.series, a.episode == null ? '' : `第 ${a.episode} 期`].filter(Boolean).join(' · ');
@@ -284,11 +335,11 @@ function bindArchiveNotes(id, a) {
 }
 
 async function vEpisode(id) {
-  const e = await api('/api/episode?id=' + encodeURIComponent(id)), [t1, t2] = e.name.split(/[｜|]/).map(x => x.trim());
+  const e = await api('/api/episode?id=' + encodeURIComponent(id)), [t1, ...parts] = e.name.split(/[｜|]/).map(x => x.trim()), t2 = parts.join('｜');
   const a = await api('/api/archive-notes?id=' + encodeURIComponent(id)).catch(() => null);
-  const todo = e.tasks.filter(t => ['awaiting_user', 'filled'].includes(t.state));
+  const todo = e.tasks.filter(t => !t.disabled && ['awaiting_user', 'filled'].includes(t.state));
   after = () => { const el = $('#c-line'); if (el) drawLines(el, samplesOf(e)); bindArchiveNotes(id, a); };
-  return `<a class="back" href="#/archive">‹ 档案</a>
+  return `<a class="back" href="#/archive/${library.filter}">‹ 返回作品库</a>
   <div class="panel ephero">${e.covers.length ? `<img src="/cover?id=${encodeURIComponent(e.id)}&k=${e.covers.includes('4x3') ? '4x3' : e.covers[0]}&v=${e.coverVer || ''}" alt="">` : '<div></div>'}
     <div><div class="eyebrow">第 ${esc(e.episode)} 期</div><div class="h1" style="margin:6px 0">${esc(t1)}</div>${t2 ? `<p class="lead" style="margin:0 0 14px">${esc(t2)}</p>` : ''}
       <div style="display:flex;gap:34px;flex-wrap:wrap;margin:6px 0 16px"><div><div class="lab" style="font-size:12px;color:var(--t3)">全平台播放</div><div class="val">${e.views > 1 ? fmt(e.views) : '–'}</div></div><div><div style="font-size:12px;color:var(--t3)">互动</div><div class="val">${e.views > 1 ? fmt(e.inter) : '–'}</div></div><div><div style="font-size:12px;color:var(--t3)">互动率</div><div class="val">${e.views > 1 ? pct(e.inter, e.views, 1) : '–'}</div></div><div><div style="font-size:12px;color:var(--t3)">已发布</div><div class="val">${e.tasks.filter(t => t.state === 'published').length}/${e.tasks.length}</div></div></div>
@@ -708,7 +759,7 @@ document.addEventListener('change', async (e) => {
 });
 addEventListener('hashchange', () => { if (!location.hash || location.hash === '#/traffic') load(); else render(); scrollTo(0, 0); });
 addEventListener('resize', () => after());
-load(); setInterval(() => { if (!timer && !document.hidden && !document.querySelector('details[open]')) load(); }, 60000);
+load(); setInterval(() => { if (!timer && !document.hidden && !document.querySelector('details[open], .work-heading:focus-within')) load(); }, 60000);
 </script>
 </body>
 </html>

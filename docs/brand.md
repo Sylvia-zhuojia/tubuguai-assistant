@@ -5,11 +5,11 @@
 | 使用位置 | 素材 | 随包文件 |
 | --- | --- | --- |
 | 首页待办 | 趴卧自然抬头 | [动态](../src/web/sylvia-hello.webp) · [静态](../src/web/sylvia-rest.png) |
-| 导航、空白作品页和登录 | B11 俏眼签章 | [签章](../src/web/sylvia-mark.png) |
+| 登录 | B11 俏眼签章 | [签章](../src/web/sylvia-mark.png) |
 | 应用图标、默认头像、桌面屏 | 星芒侧耳珍珠兔 | [图标](../src/web/icon-512.png) |
 | 飞书登录 | P02 侧颜有光 | [形象照](../src/web/sylvia-light.webp) |
 | 访问口令页 | A08 星芒肖像 | [肖像](../src/web/sylvia-portrait.png) |
-| 使用帮助 | 19 水光软胶 | [标志](../src/web/sylvia-gloss.png) |
+| 导航、空白作品页和使用帮助 | 19 水光软胶 | [标志](../src/web/sylvia-gloss.png) |
 | 演示作品 | 分镜、音轨和剪辑时间线 | [封面模板](../src/demo-cover.mjs) |
 
 素材均随应用本地加载，网页会根据系统的“减少动态效果”设置切换静态姿势。演示模式使用横竖两套图形封面，不展示角色肖像。日常使用时，作品封面取自自己的发布工程。
