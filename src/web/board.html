@@ -482,8 +482,8 @@ function render() {
   const f0 = O.feed[0];
   $('#screen').innerHTML = `
   <div class="top"><a class="logo" href="/"><img src="/static/sylvia-gloss.png" alt=""><span>兔不乖自媒体助手</span></a>
-    <div class="nav"><a class="on" href="/">工作台</a><a href="/p#/traffic">流量</a><a href="/p#/calendar">日历</a><a href="/p#/convert">${O.siteSalesOnly ? '销售' : '转化'}</a><a href="/p#/archive">作品库</a><a href="/p#/system">系统</a></div>
-    <a class="rail-help" href="/help">使用帮助 ↗</a>
+    <nav class="nav" aria-label="主导航"><a class="on" aria-current="page" href="/">工作台</a><a href="/p#/traffic">流量</a><a href="/p#/calendar">日历</a><a href="/p#/convert">${O.siteSalesOnly ? '销售' : '转化'}</a><a href="/p#/archive">作品库</a><a href="/p#/system">系统</a></nav>
+    <a class="top-help" href="/help">使用帮助 ↗</a>
     <details class="health"><summary class="light ${!h.chrome || !h.nas ? 'warn' : lc}">运行状态</summary><div class="lights"><span class="light ok">后台服务 运行中</span><span class="light ${h.nas ? 'ok' : 'bad'}">NAS ${h.nas ? '已挂载' : '未连接'}</span><span class="light ${h.chrome ? 'ok' : 'bad'}">专用浏览器 ${h.chrome ? '在线' : '未开启'}</span>
       <span class="light ${lc}">${lt}</span><a href="/p#/system">系统设置 →</a></div></details>
     <div class="clock" id="clock"></div></div>

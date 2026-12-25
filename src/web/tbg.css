@@ -537,8 +537,47 @@ summary .lg{--s:24px}summary b{width:70px;font-weight:600;flex:none}summary span
 }
 @media(prefers-reduced-motion:reduce){#work-results .poster:hover{transform:none}}
 
-/* 双栏工作区。窄屏时导航回到内容上方，展示模式不占侧栏。 */
-.rail-help{display:none}
+/* 顶部导航。窄屏给六个入口单独一行，展示模式沿用精简页头。 */
+.top-help{display:none}
+@media(min-width:961px){
+ html{scroll-padding-top:82px}
+ body:not(.kiosk) :is(.page,.screen){
+  --inset:clamp(18px,1.8vw,36px);
+  padding:0 var(--inset) 32px
+ }
+ body:not(.kiosk) .top{
+  position:sticky;top:0;flex:none;flex-wrap:nowrap;gap:clamp(12px,1.45vw,26px);
+  margin-inline:calc(-1 * var(--inset));padding:0 var(--inset);height:68px;
+  background:#fff;box-shadow:0 1px var(--line),0 3px 12px #52213c04;white-space:nowrap
+ }
+ .top .nav{margin:0 auto;order:0;gap:clamp(3px,.5vw,10px);height:100%;align-items:center}
+ .top .nav a{
+  display:flex;align-items:center;gap:7px;position:relative;
+  padding:9px clamp(10px,1vw,18px);font-size:15px;font-weight:550;line-height:22px
+ }
+ .top .nav a:before{content:"";width:18px;height:18px;background:currentColor;mask:var(--nav-icon) center/contain no-repeat}
+ .top .nav a:hover{background:#fcf2f6}
+ .top .nav a.on{background:none;color:#902f58;font-weight:650}
+ .top .nav a.on:after{
+  content:"";position:absolute;inset:auto 12px -14px;height:3px;border-radius:3px 3px 0 0;background:var(--accent)
+ }
+ body:not(.kiosk) .top-help{display:block;color:var(--t2);font-size:13px;padding-block:10px}
+ .top-help:hover{color:var(--accent)}
+ body:not(.kiosk) .top .health{margin-left:0}
+ .top .clock{font-size:17px}
+ .top .clock small{font-size:12px}
+}
+@media(min-width:961px) and (max-width:1199px){
+ .top .nav{gap:2px}
+ .top .nav a{gap:5px;font-size:14px;padding-inline:9px}
+ .top .logo{font-size:17px;gap:6px}
+ .top .logo img{width:38px;height:38px}
+ .top .clock small{display:none}
+}
+@media(min-width:961px) and (max-width:1023px){
+ .top .nav a:before{display:none}
+}
+
 .results{display:grid;gap:var(--gap);min-width:0}
 .results .ins{overflow:visible}
 .performance .ph{justify-content:space-between}
@@ -554,27 +593,6 @@ summary .lg{--s:24px}summary b{width:70px;font-weight:600;flex:none}summary span
 .mini-chart{width:85px;height:24px;margin-left:auto}
 .mini-chart svg{width:100%;height:100%;overflow:visible}
 @media(min-width:1101px){
- :root{--rail:clamp(184px,14.6vw,224px)}
- body:not(.kiosk):has(>.page,>.screen){padding-left:var(--rail)}
- body:not(.kiosk) :is(.page,.screen){padding:24px clamp(18px,1.8vw,36px) 32px}
- body:not(.kiosk) .top{
-  position:fixed;inset:0 auto 0 0;width:var(--rail);background:linear-gradient(#fff,#fffafb);
-  flex-direction:column;align-items:stretch;padding:28px 15px 24px;border-right:1px solid var(--line);gap:18px;
-  margin:0;overflow-y:auto
- }
- body:not(.kiosk) .top .logo{flex-direction:column;font-weight:650;font-size:17px;letter-spacing:.02em;gap:4px;padding:0 0 20px;border-bottom:1px solid var(--line)}
- body:not(.kiosk) .top .logo img{width:69px;height:72px}
- .top .nav{flex-direction:column;gap:7px;margin:0}
- .top .nav a{padding:13px 0 13px 20%;display:flex;align-items:center;gap:14px;letter-spacing:.07em;font-weight:550;font-size:15px}
- .top .nav a:before{content:"";width:19px;height:19px;background:currentColor;mask:var(--nav-icon) center/contain no-repeat}
- .top .nav a.on{box-shadow:0 5px 14px #71344820}
- body:not(.kiosk) .rail-help{display:block;color:var(--t2);margin-top:auto;font-size:13px;text-align:center;padding:8px}
- .rail-help:hover{color:var(--accent)}
- .top .health{margin:0;display:flex;justify-content:center;position:relative;padding:0}
- .top .health summary{display:block;text-align:center;padding:9px 12px}
- .top .health .lights{width:100%;right:0;bottom:calc(100% + 8px);top:auto;padding:8px;white-space:normal}
- .top .clock{text-align:center;font-size:17px;border-top:1px solid var(--line);padding-top:16px}
- .top .clock small{font-size:12px}
  .screen .hero .stage{width:38cqw}
  .screen .hero .cv{height:min(44cqw,76cqh)}
  .screen .hero .inf{padding-left:7px}
@@ -590,7 +608,6 @@ summary .lg{--s:24px}summary b{width:70px;font-weight:600;flex:none}summary span
  .work-queue{gap:6px}
 }
 @media(min-width:1101px) and (max-width:1299px){
- .top .nav a{padding-left:17%}
  .work-link{padding:6px 8px}
  .screen .hero .ct{font-size:11px}
  .screen .hero .inf{padding-right:12px}

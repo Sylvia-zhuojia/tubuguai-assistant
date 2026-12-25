@@ -36,8 +36,8 @@ const platformSummary = (h) => loginLight(h)[1].replace(/^平台登录 /, '');
 function topbar(O, on) {
   const h = O.health, n = new Date(), [lc, lt] = loginLight(h);
   const nav = [['/', '工作台', 'board'], ['/p#/traffic', '流量', 'traffic'], ['/p#/calendar', '日历', 'calendar'], ['/p#/convert', O.siteSalesOnly ? '销售' : '转化', 'convert'], ['/p#/archive', '作品库', 'archive'], ['/p#/system', '系统', 'system']];
-  return `<div class="top"><a class="logo" href="/"><img src="/static/sylvia-gloss.png" alt=""><span>兔不乖自媒体助手</span></a><div class="nav">${nav.map(([u, t, k]) => `<a class="${k === on ? 'on' : ''}" href="${u}">${t}</a>`).join('')}</div>
-    <a class="rail-help" href="/help">使用帮助 ↗</a>
+  return `<div class="top"><a class="logo" href="/"><img src="/static/sylvia-gloss.png" alt=""><span>兔不乖自媒体助手</span></a><nav class="nav" aria-label="主导航">${nav.map(([u, t, k]) => `<a class="${k === on ? 'on' : ''}"${k === on ? ' aria-current="page"' : ''} href="${u}">${t}</a>`).join('')}</nav>
+    <a class="top-help" href="/help">使用帮助 ↗</a>
     <details class="health"><summary class="light ${!h.chrome || !h.nas ? 'warn' : lc}">运行状态</summary><div class="lights"><span class="light ok">后台服务 运行中</span><span class="light ${h.nas ? 'ok' : 'bad'}">NAS ${h.nas ? '已挂载' : '未连接'}</span><span class="light ${h.chrome ? 'ok' : 'bad'}">专用浏览器 ${h.chrome ? '在线' : '未开启'}</span><span class="light ${lc}">${lt}</span><a href="/p#/system">系统设置 →</a></div></details>
     <div class="clock"><small>${n.getMonth() + 1}/${n.getDate()} 周${'日一二三四五六'[n.getDay()]}</small>${pad(n.getHours())}:${pad(n.getMinutes())}</div></div>`;
 }
