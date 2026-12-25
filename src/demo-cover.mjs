@@ -6,22 +6,25 @@ const designs = [
   ['防诈助手', '给爸妈的工具', '#4a2c38', '#ffbcae', '#f9dd87'],
   ['记忆管理', '我的 Agent 笔记', '#292f52', '#b5bcff', '#f7a6ca'],
   ['剪辑日记', '把一天剪成 60 秒', '#222539', '#a7caff', '#ff9675'],
-  ['创作手记', '从选题到复盘', '#274244', '#9ce3ce', '#ffce86'],
+  ['创作手记', '从选题到复盘', '#ffeef0', '#e29aad', '#fff3df',
+    { fade: '#edbccb', ink: '#652c48', caption: '#88435d', stroke: '#ab5775', paper: '#fffaf7' }],
   ['剪辑实测', '六款工具横评', '#3c2c52', '#c8abff', '#ffabbb'],
 ];
 const repeat = (n, fn) => Array.from({length:n}, (_,i)=>fn(i)).join('');
 export function demoCover(index, wide=false) {
-  const [title, sub, base, soft, warm] = designs[index];
+  const [title, sub, base, soft, warm, palette = {}] = designs[index];
+  const { fade, ink = 'white', caption = soft, stroke = base, paper = '#fff3e2' } = palette;
+  const accent = fade ? stroke : warm;
   const [w,h] = wide ? [960,720] : [720,960];
   const art = [
     // 分镜
     `<g transform="rotate(-9 300 178)">
       ${repeat(3, i=>`<g transform="translate(${i*67+54} ${i*33+5})">
-        <rect width="360" height="254" rx="20" fill="${[soft,warm,'#fff3e2'][i]}" stroke="${base}" stroke-width="7"/>
+        <rect width="360" height="254" rx="20" fill="${[soft,warm,paper][i]}" stroke="${stroke}" stroke-width="7"/>
         <path d="M26 26H334V200H26Z" fill="${soft}"/>
         <circle cx="242" cy="98" r="48" fill="${warm}"/>
-        <path fill="${base}" d="M26 166L125 80L204 154L260 133L334 173V200H26Z"/>
-        <path d="M32 227H160M298 227H326" stroke="${base}" stroke-width="10" stroke-linecap="round"/>
+        <path fill="${stroke}" d="M26 166L125 80L204 154L260 133L334 173V200H26Z"/>
+        <path d="M32 227H160M298 227H326" stroke="${stroke}" stroke-width="10" stroke-linecap="round"/>
       </g>`)}
     </g>`,
     // 音轨
@@ -43,14 +46,17 @@ export function demoCover(index, wide=false) {
     </g>`
   ][index%3];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="PingFang SC, Microsoft YaHei, sans-serif">
-    <rect width="100%" height="100%" fill="${base}"/>
-    <circle cx="${w-79}" cy="76" r="14" fill="${warm}"/>
-    <path d="M${w-210} 76h92" stroke="${warm}" stroke-width="5"/>
+    ${fade ? `<defs><linearGradient id="wash" x2="60%" y2="100%">
+      <stop stop-color="${base}"/><stop offset="1" stop-color="${fade}"/>
+    </linearGradient></defs>
+    ` : ''}<rect width="100%" height="100%" fill="${fade ? 'url(#wash)' : base}"/>
+    <circle cx="${w-79}" cy="76" r="14" fill="${accent}"/>
+    <path d="M${w-210} 76h92" stroke="${accent}" stroke-width="5"/>
     <g transform="translate(56 ${wide?270:257})">
-      <text fill="white" font-weight="800" font-size="${wide?85:121}" letter-spacing="3">${title}</text>
-      <text fill="${soft}" font-size="${wide?36:42}" y="84" font-weight="500">${sub}</text>
+      <text fill="${ink}" font-weight="800" font-size="${wide?85:121}" letter-spacing="3">${title}</text>
+      <text fill="${caption}" font-size="${wide?36:42}" y="84" font-weight="500">${sub}</text>
     </g>
     <g transform="${wide?'translate(488 208) scale(.7)':'translate(60 435)'}">${art}</g>
-    <text x="56" y="${h-52}" font-family="Arial,sans-serif" font-size="22" letter-spacing="6" fill="white" opacity=".7">SYLVIA  /  VOL. 0${index+1}</text>
+    <text x="56" y="${h-52}" font-family="Arial,sans-serif" font-size="22" letter-spacing="6" fill="${ink}" opacity=".7">SYLVIA  /  VOL. 0${index+1}</text>
   </svg>`;
 }
